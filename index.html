@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBD AMENGGG ❤️</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: black; overflow: hidden; font-family: 'Arial', sans-serif; color: white; }
+        #matrixCanvas { position: fixed; top: 0; left: 0; z-index: 1; }
+        .container { position: relative; z-index: 10; width: 100%; height: 100vh; display: flex; justify-content: center; align-items: center; flex-direction: column; }
+        .hidden { display: none !important; }
+
+        /* --- COUNTDOWN --- */
+        #countdown { font-size: 10rem; font-weight: bold; color: #ff007f; text-shadow: 0 0 30px #ff007f; }
+
+        /* --- CAKE --- */
+        .cake-section { text-align: center; cursor: pointer; z-index: 20; }
+        .cake { font-size: 80px; position: relative; }
+        .flame { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 30px; animation: flicker 0.1s infinite alternate; }
+        @keyframes flicker { 0% { opacity: 0.8; transform: translateX(-50%) scale(1); } 100% { opacity: 1; transform: translateX(-50%) scale(1.2); } }
+
+        /* --- TEKS --- */
+        #intro-section { text-align: center; z-index: 30; }
+        .line { 
+            font-size: 2.5rem; font-weight: bold; color: white; 
+            text-shadow: 0 0 15px #ff007f; margin: 10px 0;
+            opacity: 0; transform: translateY(20px);
+            transition: all 0.8s ease;
+        }
+        .line.show { opacity: 1; transform: translateY(0); }
+
+        /* --- BALON --- */
+        .balloon {
+            position: absolute; bottom: -100px;
+            font-size: 40px; z-index: 15;
+            animation: flyUp 5s linear forwards;
+        }
+        @keyframes flyUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-120vh) rotate(20deg); opacity: 0; }
+        }
+
+        /* --- BUKU 3D --- */
+        .book { width: 320px; height: 420px; position: relative; perspective: 1500px; cursor: pointer; }
+        .book-cover { width: 100%; height: 100%; background: linear-gradient(45deg, #ff007f, #b9005b); position: absolute; z-index: 5; transform-origin: left; transition: transform 1.5s ease; border-radius: 0 15px 15px 0; display: flex; flex-direction: column; justify-content: center; align-items: center; border-left: 5px solid #860042; box-shadow: 10px 10px 20px rgba(0,0,0,0.5); }
+        .book-inside { width: 100%; height: 100%; background: white; position: absolute; z-index: 1; display: flex; border-radius: 0 15px 15px 0; }
+        .page-left { flex: 1; padding: 15px; border-right: 1px dashed #ff007f; display: flex; flex-direction: column; justify-content: center; background: #fff9fb; color: #333; text-align: center; }
+        .page-right { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 0 15px 15px 0; }
+        
+        #wish-text { font-size: 0.85rem; line-height: 1.6; font-style: italic; transition: opacity 0.3s ease; color: #b9005b; font-weight: bold; }
+
+        /* --- SLIDER --- */
+        .slider { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; flex-direction: column; position: relative; }
+        .slide { width: 85%; height: 70%; object-fit: cover; position: absolute; opacity: 0; transition: opacity 0.5s; border: 2px solid #ff007f; border-radius: 8px; }
+        .slide.active { opacity: 1; position: relative; }
+        .slider-nav { position: absolute; bottom: 10px; width: 100%; display: flex; justify-content: space-between; padding: 0 15px; }
+        .slider-nav button { background: #ff007f; color: white; border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-weight: bold; }
+        
+        .reset-btn {
+            margin-top: 10px; padding: 10px 20px; background: #ff007f; color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 0.9rem; font-weight: bold;
+            display: none; z-index: 100; box-shadow: 0 4px 10px rgba(255, 0, 127, 0.4);
+        }
+
+        .book.open .book-cover { transform: rotateY(-160deg); }
+    </style>
+</head>
+<body onclick="initAudio()">
+
+    <canvas id="matrixCanvas"></canvas>
+    <audio id="bgm" src="bgm.mp3" preload="auto" loop></audio>
+
+    <div class="container">
+        <div id="countdown">3</div>
+
+        <div id="cake-section" class="hidden cake-section" onclick="blowCandle()">
+            <div class="cake"><div class="flame" id="flame">🔥</div>🎂</div>
+            <p style="color: #ff007f; margin-top:15px; font-weight: bold;">Klik api untuk tiup! 👆</p>
+        </div>
+
+        <div id="intro-section" class="hidden">
+            <h1 class="line" id="l1">HAPPY BIRTHDAY</h1>
+            <h1 class="line" id="l2">AMELIA SHYANI ❤️</h1>
+            <h1 class="line" id="l3">WISHING YOU ALL THE BEST!</h1>
+        </div>
+
+        <div id="main-content" class="hidden">
+            <div class="book" id="myBook">
+                <div class="book-cover">
+                    <h2>For Amenggg</h2>
+                    <p style="font-size: 0.8rem; margin-top: 10px;">Klik untuk buka ❤️</p>
+                </div>
+                <div class="book-inside">
+                    <div class="page-left">
+                        <!-- BAGIAN TEKS YANG BERUBAH -->
+                        <p id="wish-text">"Happy Birthday Amenggg! 🎂"</p>
+                    </div>
+                    <div class="page-right">
+                        <div class="slider">
+                            <img src="foto1.jpg" class="slide active">
+                            <img src="foto2.jpg" class="slide">
+                            <img src="foto3.jpg" class="slide">
+                            <img src="foto4.jpg" class="slide">
+                            <img src="foto5.jpg" class="slide">
+                            
+                            <button id="restartBtn" class="reset-btn" onclick="restartAnimation(event)">🔄 Putar Lagi</button>
+
+                            <div class="slider-nav">
+                                <button onclick="prevSlide(event)">❮</button>
+                                <button onclick="nextSlide(event)">❯</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Ucapan untuk setiap foto
+        const wishes = [
+            "Happy Birthday Amenggg! 🎂 Semoga hari ini seindah senyumanmu.",
+            "Di umur yang baru ini, semoga semua impianmu jadi kenyataan ya! ✨",
+            "Terima kasih sudah jadi orang yang luar biasa. Stay healthy and happy! ❤️",
+            "Jangan pernah berhenti bermimpi besar, karena kamu layak mendapatkannya! 🌟",
+            "Selamat merayakan hari spesialmu. Wish you all the very best, Amenggg! 🎈"
+        ];
+
+        // Matrix Background
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const drops = Array(Math.floor(canvas.width / 16)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.05)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#ff007f"; ctx.font = "16px arial";
+            drops.forEach((y, i) => {
+                ctx.fillText(String.fromCharCode(Math.random() * 128), i * 16, y * 16);
+                if (y * 16 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            });
+        }
+        setInterval(drawMatrix, 33);
+
+        const bgm = document.getElementById('bgm');
+        let audioStarted = false;
+
+        function initAudio() {
+            if (!audioStarted) {
+                bgm.play().catch(() => {});
+                audioStarted = true;
+            }
+        }
+
+        function playBgm() {
+            bgm.currentTime = 0;
+            bgm.play().catch(e => console.log("Audio diblokir browser."));
+        }
+
+        const countdownEl = document.getElementById('countdown');
+        const cakeSection = document.getElementById('cake-section');
+        const introSection = document.getElementById('intro-section');
+        const mainContent = document.getElementById('main-content');
+        const myBook = document.getElementById('myBook');
+        const restartBtn = document.getElementById('restartBtn');
+        const wishDisplay = document.getElementById('wish-text');
+
+        function startCountdown() {
+            let count = 3;
+            countdownEl.innerText = count;
+            countdownEl.classList.remove('hidden');
+            const timer = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countdownEl.innerText = count;
+                } else { 
+                    clearInterval(timer); 
+                    countdownEl.classList.add('hidden'); 
+                    cakeSection.classList.remove('hidden');
+                    playBgm();
+                }
+            }, 1000);
+        }
+
+        function blowCandle() {
+            document.getElementById('flame').style.display = 'none';
+            initAudio(); 
+            playBgm();
+            setTimeout(() => {
+                cakeSection.classList.add('hidden');
+                startIntro();
+            }, 1000);
+        }
+
+        function createBalloon() {
+            const b = document.createElement('div');
+            b.className = 'balloon';
+            b.innerText = ['🎈','💖','✨','🎂'][Math.floor(Math.random()*4)];
+            b.style.left = Math.random() * 100 + "vw";
+            b.style.animationDuration = (Math.random() * 2 + 3) + "s";
+            document.body.appendChild(b);
+            setTimeout(() => b.remove(), 5000);
+        }
+
+        function startIntro() {
+            introSection.classList.remove('hidden');
+            const bInterval = setInterval(createBalloon, 300);
+            setTimeout(() => document.getElementById('l1').classList.add('show'), 500);
+            setTimeout(() => document.getElementById('l2').classList.add('show'), 1500);
+            setTimeout(() => document.getElementById('l3').classList.add('show'), 2500);
+            setTimeout(() => {
+                clearInterval(bInterval);
+                introSection.classList.add('hidden');
+                mainContent.classList.remove('hidden');
+            }, 7000);
+        }
+
+        myBook.addEventListener('click', function() { 
+            this.classList.toggle('open'); 
+            initAudio(); 
+        });
+
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        
+        function showSlide(index) {
+            if (index >= slides.length) currentSlide = 0; 
+            else if (index < 0) currentSlide = slides.length - 1; 
+            else currentSlide = index;
+
+            // Update Gambar
+            slides.forEach(s => s.classList.remove('active'));
+            slides[currentSlide].classList.add('active');
+
+            // Update Ucapan dengan efek transisi sederhana
+            wishDisplay.style.opacity = 0;
+            setTimeout(() => {
+                wishDisplay.innerText = wishes[currentSlide];
+                wishDisplay.style.opacity = 1;
+            }, 300);
+
+            // Tombol Restart hanya di slide terakhir
+            restartBtn.style.display = (currentSlide === 4) ? "block" : "none";
+        }
+
+        function nextSlide(e) { e.stopPropagation(); currentSlide++; showSlide(currentSlide); }
+        function prevSlide(e) { e.stopPropagation(); currentSlide--; showSlide(currentSlide); }
+
+        function restartAnimation(e) {
+            e.stopPropagation();
+            playBgm();
+            mainContent.classList.add('hidden');
+            myBook.classList.remove('open');
+            document.getElementById('l1').classList.remove('show');
+            document.getElementById('l2').classList.remove('show');
+            document.getElementById('l3').classList.remove('show');
+            currentSlide = 0;
+            showSlide(0);
+            startCountdown();
+        }
+
+        window.onload = startCountdown;
+    </script>
+</body>
+</html>
